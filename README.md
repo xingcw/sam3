@@ -61,7 +61,7 @@ This breakthrough is driven by an innovative data engine that has automatically 
 
 - Python 3.12 or higher
 - PyTorch 2.7 or higher
-- CUDA-compatible GPU with CUDA 12.6 or higher
+- CUDA-compatible GPU with CUDA 12.6 or higher (CUDA 12.8 required for **RTX 50 series / Blackwell**, e.g. RTX 5090)
 
 1. **Create a new Conda environment:**
 
@@ -74,8 +74,17 @@ conda activate sam3
 2. **Install PyTorch with CUDA support:**
 
 ```bash
+# Standard (CUDA 12.6; for RTX 40 series and older)
 pip install torch==2.7.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
 ```
+
+**If you have an RTX 5090 or other Blackwell (RTX 50 series) GPU**, use PyTorch built with CUDA 12.8 so that the `sm_120` architecture is supported (avoids cuBLAS/kernel errors):
+
+```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+```
+
+Verify that your GPU is recognized: `python -c "import torch; print(torch.cuda.get_device_name(0)); print(torch.cuda.get_arch_list())"` — you should see `sm_120` in the arch list on Blackwell. If you still get `CUBLAS_STATUS_INVALID_VALUE` (e.g. in the text encoder), run inference with bfloat16 autocast disabled (e.g. `--no-autocast` in `scripts/labelme_to_sam3_instances.py`); this uses float32 and is slower but stable.
 
 3. **Clone the repository and install the package:**
 
